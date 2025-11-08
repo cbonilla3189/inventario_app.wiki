@@ -5,26 +5,17 @@ Ruta: /etc/systemd/system
 vim inventario.service
 
 [Unit]
-Description=Gunicorn para Inventario App
-After=network.target
+Description=Contenedor Docker para Inventario App
+After=network.target docker.service
+Requires=docker.service
 
 [Service]
-User=nginx
-Group=nginx
-WorkingDirectory=/var/www/inventario_app
-Environment="PATH=/var/www/inventario_app/venv/bin"
-
-ExecStartPre=/usr/bin/mkdir -p /run/inventario
-ExecStartPre=/usr/bin/chown nginx:nginx /run/inventario
-ExecStartPre=/usr/bin/rm -f /run/inventario/inventario.sock
-
-ExecStart=/var/www/inventario_app/venv/bin/gunicorn \
-  --workers 3 \
-  --bind unix:/run/inventario/inventario.sock \
-  app:app
-
-
 Restart=always
+ExecStartPre=-/usr/bin/docker stop inventario_app
+ExecStartPre=-/usr/bin/docker rm inventario_app
+ExecStartPre=/usr/bin/docker pull cbonilla3189/inventario_app:latest
+ExecStart=/usr/bin/docker run --name inventario_app -p 5000:5000 cbonilla3189/inventario_app:latest
+ExecStop=/usr/bin/docker stop inventario_app
 
 [Install]
 WantedBy=multi-user.target
